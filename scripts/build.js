@@ -343,7 +343,9 @@ function build() {
     const rendered = renderMarkdown(content);
     const category = data.category || 'Experience';
     const summary = data.summary || stats.plain.slice(0, 120) + (stats.plain.length > 120 ? '…' : '');
-    const leadExcerpt = stats.plain.slice(0, 175) + (stats.plain.length > 175 ? '…' : '');
+    const proseOnly = stripMarkdown(content.replace(/^(?:>.*|#+.*|---|\s)*\r?\n/gm, ''));
+    const leadSource = proseOnly.length > 40 ? proseOnly : stats.plain;
+    const leadExcerpt = data.leadExcerpt || (leadSource.slice(0, 175) + (leadSource.length > 175 ? '…' : ''));
     return {
       slug,
       title: data.title || slug,
