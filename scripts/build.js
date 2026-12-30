@@ -338,6 +338,7 @@ function build() {
   const posts = files.map(file => {
     const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
     const { data, content } = parseFrontmatter(raw);
+    if (data.draft === true || data.hidden === true) return null;
     const slug = data.slug || file.replace(/\.md$/, '');
     const stats = calcReadingStats(content);
     const rendered = renderMarkdown(content);
@@ -366,7 +367,7 @@ function build() {
       toc: rendered.toc,
       hasMath: rendered.hasMath
     };
-  });
+  }).filter(Boolean);
 
   posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
