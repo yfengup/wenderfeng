@@ -12,6 +12,13 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), '
 const BASE = (CONFIG.basePath || '').replace(/\/$/, '');
 const SITE_URL = (CONFIG.siteUrl || '').replace(/\/$/, '');
 
+const ICONS = {
+  moon: '<svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>',
+  sun: '<svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  rss: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg>'
+};
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -31,6 +38,10 @@ function decodeEntities(str) {
 
 function xmlEsc(str) {
   return esc(str).replace(/'/g, '&apos;');
+}
+
+function fmtDate(d) {
+  return String(d || '').replace(/-/g, '.');
 }
 
 function withBase(p) {
@@ -82,7 +93,6 @@ function calcReadingStats(md) {
 
 function renderMathInMarkdown(md) {
   let hasMath = false;
-  // Protect fenced code blocks and inline code from math substitution
   const codeTokens = [];
   let safe = md.replace(/(```[\s\S]*?```|~~~~[\s\S]*?~~~~|`[^`\n]+`)/g, (m) => {
     const key = `@@CODE_TOKEN_${codeTokens.length}@@`;
@@ -90,7 +100,6 @@ function renderMathInMarkdown(md) {
     return key;
   });
 
-  // Block math $$...$$
   safe = safe.replace(/\$\$\r?\n([\s\S]*?)\r?\n\$\$/g, (_, expr) => {
     hasMath = true;
     try {
@@ -100,7 +109,6 @@ function renderMathInMarkdown(md) {
     }
   });
 
-  // Inline math $...$ (avoid matching currency like $100)
   safe = safe.replace(/(^|[^\w\\$])\$([^\n$]+?)\$(?!\d)/g, (full, prefix, expr) => {
     if (!expr.trim() || /^\d+([.,]\d+)?$/.test(expr.trim())) return full;
     hasMath = true;
@@ -122,7 +130,7 @@ function renderMarkdown(rawMd) {
 
   const slugifyHeading = (text) => {
     const clean = text.replace(/<[^>]+>/g, '').trim();
-    let base = clean
+    const base = clean
       .toLowerCase()
       .replace(/[^\w\u4e00-\u9fff\s-]/g, '')
       .replace(/\s+/g, '-')
@@ -145,14 +153,11 @@ function renderMarkdown(rawMd) {
     },
     code({ text, lang }) {
       const cleanLang = (lang || '').trim().split(/\s+/)[0].toLowerCase();
-      let highlighted = '';
-      if (cleanLang && hljs.getLanguage(cleanLang)) {
-        highlighted = hljs.highlight(text, { language: cleanLang }).value;
-      } else {
-        highlighted = esc(text);
-      }
-      const label = cleanLang || 'text';
-      return `<div class="code-block"><div class="code-head"><span>${esc(label)}</span><button class="copy-btn" type="button">复制</button></div><pre><code class="hljs">${highlighted}</code></pre></div>\n`;
+      const highlighted = cleanLang && hljs.getLanguage(cleanLang)
+        ? hljs.highlight(text, { language: cleanLang }).value
+        : esc(text);
+      const label = cleanLang || '';
+      return `<div class="code-block"><div class="code-head">${label ? `<span>${esc(label)}</span>` : ''}<button class="copy-btn" type="button">复制</button></div><pre><code class="hljs">${highlighted}</code></pre></div>\n`;
     },
     image({ href, title, text }) {
       const src = withBase(href || '');
@@ -194,7 +199,7 @@ function renderMarkdown(rawMd) {
 }
 
 function catInfo(catKey) {
-  return CONFIG.categories[catKey] || { label: catKey || '随笔', en: catKey || 'Note', desc: '' };
+  return CONFIG.categories[catKey] || { label: catKey || '生活', fullLabel: catKey || '随笔与生活', en: catKey || 'Note', desc: '' };
 }
 
 function layout({ title, description, pageKey, body, hasMath = false, canonicalPath = '/', showProgress = false }) {
@@ -227,7 +232,8 @@ function layout({ title, description, pageKey, body, hasMath = false, canonicalP
   <link rel="alternate" type="application/rss+xml" title="${esc(CONFIG.title)} RSS" href="${esc(withBase('/rss.xml'))}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">
   <link rel="stylesheet" href="${esc(withBase('/assets/style.css'))}">
   ${hasMath ? `<link rel="stylesheet" href="${esc(withBase('/assets/katex/katex.min.css'))}">` : ''}
   <script>
@@ -240,22 +246,20 @@ function layout({ title, description, pageKey, body, hasMath = false, canonicalP
     })();
   </script>
 </head>
-<body>
+<body class="page-${esc(pageKey)}">
   ${showProgress ? '<div class="reading-progress" aria-hidden="true"></div>' : ''}
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="${esc(withBase('/'))}">
-        <img class="brand-avatar" src="${esc(withBase(CONFIG.avatar))}" alt="${esc(CONFIG.author)}" width="28" height="28">
-        <span>${esc(CONFIG.title)}</span>
-      </a>
-      <div class="nav-group">
-        <nav aria-label="主导航">
-          <ul class="main-nav">
-            ${nav.map(n => `<li><a href="${esc(withBase(n.href))}"${pageKey === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a></li>`).join('\n            ')}
-          </ul>
-        </nav>
-        <button id="search-open" class="icon-btn" type="button" aria-label="搜索文章">搜索 <kbd>/</kbd></button>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换浅色或深色主题">☾</button>
+      <a class="brand" href="${esc(withBase('/'))}">${esc(CONFIG.title)}</a>
+      <nav aria-label="主导航">
+        <ul class="main-nav">
+          ${nav.map(n => `<li><a href="${esc(withBase(n.href))}"${pageKey === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a></li>`).join('\n          ')}
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <button id="theme-toggle" class="tool-btn" type="button" aria-label="切换浅色或深色主题">${ICONS.moon}${ICONS.sun}</button>
+        <button id="search-open" class="tool-btn" type="button" aria-label="搜索文章（快捷键 /）" title="搜索 (/)">${ICONS.search}</button>
+        <a class="tool-btn" href="${esc(withBase('/rss.xml'))}" aria-label="RSS 订阅" title="RSS 订阅">${ICONS.rss}</a>
       </div>
     </div>
   </header>
@@ -266,9 +270,9 @@ function layout({ title, description, pageKey, body, hasMath = false, canonicalP
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>© ${CONFIG.since}–${nowYear} ${esc(CONFIG.author)} (${esc(CONFIG.authorZh)}) · ${esc(CONFIG.tagline)}</div>
+      <div>© ${CONFIG.since}–${nowYear} ${esc(CONFIG.author)} · ${esc(CONFIG.subtitle)}</div>
       <div class="footer-links">
-        <a href="mailto:${esc(CONFIG.email)}">Email</a>
+        <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>
         <a href="${esc(withBase('/rss.xml'))}">RSS</a>
         <a href="${esc(withBase('/posts/'))}">归档</a>
       </div>
@@ -278,7 +282,7 @@ function layout({ title, description, pageKey, body, hasMath = false, canonicalP
   <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="全站搜索">
     <div class="search-modal">
       <div class="search-modal-head">
-        <input type="search" placeholder="搜索文章标题、标签或正文关键词…" autocomplete="off">
+        <input type="search" placeholder="搜索文章标题、标签或正文…" autocomplete="off">
         <kbd>Esc</kbd>
       </div>
       <div class="search-results"></div>
@@ -334,15 +338,19 @@ function build() {
     const rendered = renderMarkdown(content);
     const category = data.category || 'Experience';
     const summary = data.summary || stats.plain.slice(0, 120) + (stats.plain.length > 120 ? '…' : '');
+    const leadExcerpt = stats.plain.slice(0, 175) + (stats.plain.length > 175 ? '…' : '');
     return {
       slug,
       title: data.title || slug,
       date: String(data.date || '2023-01-01'),
       year: String(data.date || '2023-01-01').slice(0, 4),
+      monthDay: String(data.date || '2023-01-01').slice(5).replace('-', '.'),
       category,
       categoryLabel: catInfo(category).label,
+      categoryFullLabel: catInfo(category).fullLabel,
       tags: Array.isArray(data.tags) ? data.tags : [],
       summary,
+      leadExcerpt,
       cover: data.cover || '',
       wordCount: stats.total,
       readMinutes: stats.minutes,
@@ -355,7 +363,6 @@ function build() {
 
   posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
-  // Copy KaTeX assets only if at least one page renders math
   const anyMath = posts.some(p => p.hasMath);
   if (anyMath) {
     const katexDist = path.join(ROOT, 'node_modules', 'katex', 'dist');
@@ -367,7 +374,6 @@ function build() {
     }
   }
 
-  // Category & tag counts
   const catCounts = {};
   const tagCounts = {};
   for (const p of posts) {
@@ -376,112 +382,111 @@ function build() {
   }
   const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-  // 3. Home page
-  const featured = [];
-  for (const s of (CONFIG.featuredSlugs || [])) {
-    const found = posts.find(p => p.slug === s);
-    if (found) featured.push(found);
-  }
-  for (const p of posts) {
-    if (featured.length >= 4) break;
-    if (!featured.includes(p)) featured.push(p);
-  }
-  const recentPosts = posts.slice(0, 10);
+  // 3. Home page (Magazine Broadsheet)
+  const leadPost = posts.find(p => p.slug === CONFIG.leadSlug) || posts[0];
+  const recentPosts = posts.filter(p => p.slug !== leadPost.slug).slice(0, 6);
+  const picks = (CONFIG.archivePicks || [])
+    .map(s => posts.find(p => p.slug === s))
+    .filter(Boolean);
+  const moments = (CONFIG.moments || []).slice(0, 3);
+  const leadThumb = leadPost.cover || CONFIG.cover;
 
   const homeBody = `
-    <section class="wrap hero-wrap">
-      <div class="hero-card">
-        <div class="hero-banner">
-          <img src="${esc(withBase(CONFIG.cover))}" alt="封面背景">
+    <div class="wrap">
+      <section class="masthead">
+        <img class="masthead-avatar" src="${esc(withBase(CONFIG.avatar))}" alt="${esc(CONFIG.author)}" width="72" height="72">
+        <div>
+          <h1>${esc(CONFIG.title)}</h1>
+          <p class="masthead-motto">${esc(CONFIG.tagline)}</p>
         </div>
-        <div class="hero-body">
-          <img class="hero-avatar" src="${esc(withBase(CONFIG.avatar))}" alt="${esc(CONFIG.author)}" width="96" height="96">
-          <div class="hero-content">
-            <div class="hero-title-row">
-              <h1>${esc(CONFIG.author)}</h1>
-              <span class="hero-zh">${esc(CONFIG.authorZh)}</span>
+      </section>
+
+      <section class="editorial-split">
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">本期头条</span>
+          </div>
+          <div class="lead-grid">
+            <div>
+              <h2 class="lead-title">
+                <a href="${esc(withBase(`/posts/${leadPost.slug}/`))}">${esc(leadPost.title)} <span class="arr">↗</span></a>
+              </h2>
+              <p class="lead-excerpt">${esc(leadPost.leadExcerpt)}</p>
+              <div class="lead-meta">${esc(fmtDate(leadPost.date))} · <span>${esc(leadPost.categoryLabel)}</span></div>
             </div>
-            <p class="hero-tagline">${esc(CONFIG.tagline)}</p>
-            <p class="hero-bio">${esc(CONFIG.bio)}</p>
-            <div class="hero-footer">
-              <div class="hero-stats">
-                <span><strong>${posts.length}</strong> 篇文章</span>
-                <span><strong>${Object.keys(catCounts).length}</strong> 个专栏</span>
-                <span><strong>${sortedTags.length}</strong> 个标签</span>
-                <span>始于 <strong>${CONFIG.since}</strong></span>
-              </div>
-              <div class="hero-actions">
-                <a class="btn btn-primary" href="${esc(withBase('/posts/'))}">浏览全部文章</a>
-                <a class="btn" href="${esc(withBase('/about/'))}">关于我</a>
-              </div>
-            </div>
+            <a class="lead-thumb" href="${esc(withBase(`/posts/${leadPost.slug}/`))}" aria-label="${esc(leadPost.title)}">
+              <img src="${esc(withBase(leadThumb))}" alt="${esc(leadPost.title)}" loading="eager">
+            </a>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="wrap home-section">
-      <div class="section-head">
-        <h2>精选文章</h2>
-        <a class="section-more" href="${esc(withBase('/posts/'))}">全部文章 →</a>
-      </div>
-      <div class="featured-grid">
-        ${featured.map(p => `
-        <article class="post-card">
-          <div class="post-card-meta">
-            <span class="cat-pill" data-cat="${esc(p.category)}">${esc(p.categoryLabel)}</span>
-            <time datetime="${esc(p.date)}">${esc(p.date)}</time>
-            <span>· 约 ${p.readMinutes} 分钟</span>
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">最近写作</span>
+            <a class="eyebrow-link" href="${esc(withBase('/posts/'))}">旧文 <span class="arr">↗</span></a>
           </div>
-          <h3><a href="${esc(withBase(`/posts/${p.slug}/`))}">${esc(p.title)}</a></h3>
-          <p class="post-card-summary">${esc(p.summary)}</p>
-        </article>`).join('')}
-      </div>
-    </section>
+          <ul class="recent-list">
+            ${recentPosts.map(p => `
+            <li>
+              <a class="recent-item" href="${esc(withBase(`/posts/${p.slug}/`))}">
+                <time class="recent-date" datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
+                <span class="recent-title">${esc(p.title)}</span>
+                <span class="arr">↗</span>
+              </a>
+            </li>`).join('')}
+          </ul>
+          <a class="recent-more" href="${esc(withBase('/posts/'))}">往前翻 →</a>
+        </div>
+      </section>
 
-    <section class="wrap home-section">
-      <div class="section-head">
-        <h2>专栏分类</h2>
-      </div>
-      <div class="cat-grid">
-        ${Object.entries(CONFIG.categories).map(([key, meta]) => `
-        <a class="cat-card" href="${esc(withBase(`/posts/?cat=${encodeURIComponent(key)}`))}">
-          <div class="cat-card-top">
-            <h3>${esc(meta.label)}</h3>
-            <span class="cat-count">${catCounts[key] || 0} 篇</span>
+      <section class="discovery-band">
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">站内漫游</span>
           </div>
-          <p>${esc(meta.desc)}</p>
-        </a>`).join('')}
-      </div>
-    </section>
+          <ul class="roam-grid">
+            <li><a href="${esc(withBase('/posts/?cat=Experience'))}">随笔 <span class="roam-count">${catCounts.Experience || 0}</span> <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/about/'))}">关于 <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/posts/?cat=Learning'))}">学习 <span class="roam-count">${catCounts.Learning || 0}</span> <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/gallery/'))}">相册 <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/posts/?cat=Tech'))}">技术 <span class="roam-count">${catCounts.Tech || 0}</span> <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/links/'))}">友链 <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/posts/'))}">归档 <span class="roam-count">${posts.length}</span> <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/rss.xml'))}">RSS <span class="arr">↗</span></a></li>
+          </ul>
+        </div>
 
-    <section class="wrap home-section">
-      <div class="section-head">
-        <h2>最近更新</h2>
-        <a class="section-more" href="${esc(withBase('/posts/'))}">查看全部 ${posts.length} 篇 →</a>
-      </div>
-      <ul class="post-list">
-        ${recentPosts.map(p => `
-        <li class="post-row">
-          <time class="post-row-date" datetime="${esc(p.date)}">${esc(p.date)}</time>
-          <div class="post-row-main">
-            <a class="post-row-title" href="${esc(withBase(`/posts/${p.slug}/`))}">${esc(p.title)}</a>
-            ${p.summary ? `<div class="post-row-sub">${esc(p.summary)}</div>` : ''}
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">片刻</span>
+            <a class="eyebrow-link" href="${esc(withBase('/about/'))}">更多 <span class="arr">↗</span></a>
           </div>
-          <div class="post-row-right">
-            <span class="cat-pill" data-cat="${esc(p.category)}">${esc(p.categoryLabel)}</span>
-            <span class="read-time">${p.readMinutes} min</span>
-          </div>
-        </li>`).join('')}
-      </ul>
-    </section>
+          <ul class="moments-list">
+            ${moments.map(m => `
+            <li>
+              <p class="moment-text">${esc(m.text)}</p>
+              <div class="moment-date">${esc(m.date)}</div>
+            </li>`).join('')}
+          </ul>
+        </div>
 
-    <section class="wrap home-section">
-      <div class="notice-box">
-        <p>${esc(CONFIG.notice)}</p>
-        <a class="btn" href="mailto:${esc(CONFIG.email)}">发邮件交流</a>
-      </div>
-    </section>
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow">旧文拾遗</span>
+            <a class="eyebrow-link" href="${esc(withBase('/posts/'))}">全部 <span class="arr">↗</span></a>
+          </div>
+          <ul class="picks-list">
+            ${picks.map(p => `
+            <li>
+              <a class="pick-link" href="${esc(withBase(`/posts/${p.slug}/`))}">
+                <span class="pick-title">${esc(p.title)}</span>
+                <span class="pick-year">${esc(p.year)}</span>
+              </a>
+            </li>`).join('')}
+          </ul>
+        </div>
+      </section>
+    </div>
   `;
   writeOut('index.html', layout({
     title: '',
@@ -491,55 +496,53 @@ function build() {
     body: homeBody
   }));
 
-  // 4. Posts Archive page
+  // 4. Posts Archive page (Book-index style)
   const byYear = new Map();
   for (const p of posts) {
     if (!byYear.has(p.year)) byYear.set(p.year, []);
     byYear.get(p.year).push(p);
   }
   const archiveBody = `
-    <div class="wrap">
-      <header class="page-header">
-        <h1>文章归档</h1>
-        <p>收录 ${CONFIG.since} 年以来的全部 ${posts.length} 篇公开记录，支持按专栏、标签与关键词实时筛选。</p>
+    <div class="wrap-medium">
+      <header class="page-head">
+        <h1>文章</h1>
+        <p>收录 ${CONFIG.since} 年以来的 ${posts.length} 篇公开记录。</p>
       </header>
 
-      <div class="filter-bar">
-        <div class="filter-top">
-          <div class="filter-tabs" role="tablist" aria-label="专栏筛选">
-            <button class="filter-tab active" type="button" data-filter-cat="all">全部 (${posts.length})</button>
-            ${Object.entries(CONFIG.categories).map(([key, meta]) => `
-            <button class="filter-tab" type="button" data-filter-cat="${esc(key)}">${esc(meta.label)} (${catCounts[key] || 0})</button>`).join('')}
-          </div>
-          <div class="search-box">
-            <input id="archive-search" type="search" placeholder="筛选标题、摘要或标签…" aria-label="筛选文章">
-          </div>
+      <div class="archive-controls">
+        <div class="text-tabs" role="tablist" aria-label="专栏筛选">
+          <button class="text-tab active" type="button" data-filter-cat="all">全部<span>${posts.length}</span></button>
+          ${Object.entries(CONFIG.categories).map(([key, meta]) => `
+          <button class="text-tab" type="button" data-filter-cat="${esc(key)}">${esc(meta.label)}<span>${catCounts[key] || 0}</span></button>`).join('')}
         </div>
-        <div class="tag-cloud" aria-label="热门标签">
-          ${sortedTags.slice(0, 24).map(([tag, cnt]) => `<button class="tag-chip" type="button" data-filter-tag="${esc(tag)}">#${esc(tag)} (${cnt})</button>`).join('')}
+        <div class="archive-right-tools">
+          <input id="archive-search" class="underline-search" type="search" placeholder="筛选标题、标签…" aria-label="筛选文章">
+          <button id="tag-drawer-toggle" class="drawer-toggle" type="button" aria-expanded="false">标签 ▾</button>
         </div>
-        <div id="filter-status" class="filter-status">共 ${posts.length} 篇文章</div>
       </div>
+
+      <div id="tag-drawer" class="tag-drawer" hidden aria-label="按标签筛选">
+        ${sortedTags.map(([tag, cnt]) => `<button class="tag-link-btn" type="button" data-filter-tag="${esc(tag)}">#${esc(tag)} (${cnt})</button>`).join('')}
+      </div>
+
+      <div id="filter-status" class="filter-status">共 ${posts.length} 篇</div>
 
       <div id="posts-archive">
         ${[...byYear.entries()].map(([year, list]) => `
-        <section class="year-section">
-          <h2 class="year-heading">${esc(year)} <span>${list.length} 篇</span></h2>
-          <ul class="post-list">
+        <section class="year-group">
+          <h2 class="year-label">${esc(year)} <span>${list.length} 篇</span></h2>
+          <ul class="book-list">
             ${list.map(p => `
-            <li class="post-row"
+            <li class="book-row"
                 data-cat="${esc(p.category)}"
                 data-tags="${esc(p.tags.join('|'))}"
                 data-search="${esc(`${p.title} ${p.summary} ${p.tags.join(' ')} ${p.categoryLabel}`)}">
-              <time class="post-row-date" datetime="${esc(p.date)}">${esc(p.date)}</time>
-              <div class="post-row-main">
-                <a class="post-row-title" href="${esc(withBase(`/posts/${p.slug}/`))}">${esc(p.title)}</a>
-                ${p.summary ? `<div class="post-row-sub">${esc(p.summary)}</div>` : ''}
+              <time class="book-date" datetime="${esc(p.date)}">${esc(p.monthDay)}</time>
+              <div class="book-main">
+                <a class="book-title" href="${esc(withBase(`/posts/${p.slug}/`))}">${esc(p.title)}</a>
+                ${p.summary ? `<div class="book-summary">${esc(p.summary)}</div>` : ''}
               </div>
-              <div class="post-row-right">
-                <span class="cat-pill" data-cat="${esc(p.category)}">${esc(p.categoryLabel)}</span>
-                <span class="read-time">${p.readMinutes} min</span>
-              </div>
+              <span class="book-cat">${esc(p.categoryLabel)}</span>
             </li>`).join('')}
           </ul>
         </section>`).join('')}
@@ -548,7 +551,7 @@ function build() {
   `;
   writeOut('posts/index.html', layout({
     title: '文章',
-    description: `Wender Feng 的全部文章归档，共 ${posts.length} 篇。`,
+    description: `${CONFIG.title} 的全部文章归档，共 ${posts.length} 篇。`,
     pageKey: 'posts',
     canonicalPath: '/posts/',
     body: archiveBody
@@ -560,20 +563,18 @@ function build() {
     const older = idx < posts.length - 1 ? posts[idx + 1] : null;
     const hasToc = p.toc.length >= 2;
     const body = `
-      <div class="wrap article-shell">
-        <div class="article-layout${hasToc ? '' : ' no-toc'}">
-          <article>
-            <header class="article-header">
-              <div class="breadcrumb">
-                <a href="${esc(withBase('/'))}">首页</a>
+      <div class="article-wrap">
+        <div class="article-grid">
+          <article class="article-column">
+            <header class="article-head">
+              <div class="article-kicker">
+                <a href="${esc(withBase('/posts/'))}">文章</a>
                 <span>/</span>
-                <a href="${esc(withBase(`/posts/?cat=${encodeURIComponent(p.category)}`))}">${esc(p.categoryLabel)}</a>
+                <a href="${esc(withBase(`/posts/?cat=${encodeURIComponent(p.category)}`))}">${esc(p.categoryFullLabel)}</a>
               </div>
               <h1>${esc(p.title)}</h1>
               <div class="article-meta">
-                <time datetime="${esc(p.date)}">${esc(p.date)}</time>
-                <span>·</span>
-                <span class="cat-pill" data-cat="${esc(p.category)}">${esc(p.categoryLabel)}</span>
+                <time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
                 <span>·</span>
                 <span>约 ${p.wordCount} 字</span>
                 <span>·</span>
@@ -587,10 +588,10 @@ function build() {
             </div>
             <nav class="post-nav" aria-label="相邻文章">
               <div>
-                ${newer ? `<a class="post-nav-card" href="${esc(withBase(`/posts/${newer.slug}/`))}"><span class="post-nav-label">← 较新一篇</span><span class="post-nav-title">${esc(newer.title)}</span></a>` : ''}
+                ${newer ? `<a class="post-nav-link" href="${esc(withBase(`/posts/${newer.slug}/`))}"><span class="post-nav-label">← 较新一篇</span><span class="post-nav-title">${esc(newer.title)}</span></a>` : ''}
               </div>
               <div>
-                ${older ? `<a class="post-nav-card post-nav-next" href="${esc(withBase(`/posts/${older.slug}/`))}"><span class="post-nav-label">较早一篇 →</span><span class="post-nav-title">${esc(older.title)}</span></a>` : ''}
+                ${older ? `<a class="post-nav-link post-nav-next" href="${esc(withBase(`/posts/${older.slug}/`))}"><span class="post-nav-label">较早一篇 →</span><span class="post-nav-title">${esc(older.title)}</span></a>` : ''}
               </div>
             </nav>
           </article>
@@ -621,28 +622,30 @@ function build() {
   const allPhotos = gallery.flatMap(a => (a.photos || []).map(ph => ({ ...ph, albumKey: a.key, albumLabel: a.label })));
   const galleryBody = `
     <div class="wrap">
-      <header class="page-header">
+      <header class="page-head">
         <h1>相册</h1>
-        <p>记录走过的风景与值得留存的生活片段，点击图片可放大浏览。</p>
+        <p>走过的山海与日常一角，点击照片可放大浏览。</p>
       </header>
-      <div class="filter-tabs" style="margin-bottom: 1.4rem;">
-        <button class="filter-tab active" type="button" data-album="all">全部 (${allPhotos.length})</button>
+      <div class="text-tabs" style="margin-bottom: 1.8rem;">
+        <button class="text-tab active" type="button" data-album="all">全部<span>${allPhotos.length}</span></button>
         ${gallery.filter(a => (a.photos || []).length > 0).map(a => `
-        <button class="filter-tab" type="button" data-album="${esc(a.key)}">${esc(a.label)} (${a.photos.length})</button>`).join('')}
+        <button class="text-tab" type="button" data-album="${esc(a.key)}">${esc(a.label)}<span>${a.photos.length}</span></button>`).join('')}
       </div>
       ${allPhotos.length ? `
       <div id="gallery-grid" class="gallery-grid">
         ${allPhotos.map(ph => `
         <figure class="gallery-item" data-album="${esc(ph.albumKey)}" data-caption="${esc(ph.caption)}">
-          <img src="${esc(withBase(ph.src))}" alt="${esc(ph.caption)}" loading="lazy" decoding="async">
-          <figcaption><span>${esc(ph.caption)}</span><span>${esc(ph.albumLabel)}</span></figcaption>
+          <div class="gallery-frame">
+            <img src="${esc(withBase(ph.src))}" alt="${esc(ph.caption)}" loading="lazy" decoding="async">
+          </div>
+          <figcaption><span>${esc(ph.caption)}</span><span class="gallery-album-tag">${esc(ph.albumLabel)}</span></figcaption>
         </figure>`).join('')}
-      </div>` : '<p class="filter-status">相册整理中，稍后补充照片。</p>'}
+      </div>` : '<p class="filter-status">相册整理中。</p>'}
     </div>
   `;
   writeOut('gallery/index.html', layout({
     title: '相册',
-    description: 'Wender Feng 的个人相册与生活影像记录。',
+    description: `${CONFIG.title} 的相册与影像记录。`,
     pageKey: 'gallery',
     canonicalPath: '/gallery/',
     body: galleryBody
@@ -654,43 +657,44 @@ function build() {
   const activeLinks = rawLinks.filter(l => !l.archived);
   const archivedLinks = rawLinks.filter(l => l.archived);
   const linksBody = `
-    <div class="wrap">
-      <header class="page-header">
+    <div class="wrap-medium">
+      <header class="page-head">
         <h1>友链</h1>
-        <p>在独立博客世界里偶遇的一些同行者。如需交换友链或更新地址，欢迎发邮件至 <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>。</p>
+        <p>在独立博客世界里偶遇的一些同行者。如需交换友链或更新地址，欢迎来信 <a href="mailto:${esc(CONFIG.email)}" style="border-bottom:1px solid var(--line-strong);">${esc(CONFIG.email)}</a>。</p>
       </header>
       <div class="links-grid">
         ${activeLinks.map(l => {
           let host = l.url;
           try { host = new URL(l.url).hostname; } catch {}
-          const badge = (l.title || host).trim().slice(0, 1).toUpperCase();
           return `
-        <a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="link-badge">${esc(badge)}</div>
-          <div class="link-info">
-            <div class="link-title">${esc(l.title)}</div>
-            ${l.description ? `<div class="link-desc">${esc(l.description)}</div>` : ''}
-            <div class="link-host">${esc(host)} ↗</div>
+        <a class="link-row" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="link-row-head">
+            <span class="link-title">${esc(l.title)}</span>
+            <span class="arr">↗</span>
           </div>
+          ${l.description ? `<div class="link-desc">${esc(l.description)}</div>` : ''}
+          <div class="link-host">${esc(host)}</div>
         </a>`;
         }).join('')}
       </div>
       ${archivedLinks.length ? `
-      <details class="toggle-block" style="margin-bottom:2rem;padding:0.85rem 1.1rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);">
-        <summary style="cursor:pointer;color:var(--muted);font-size:0.9rem;">历史友链记录（${archivedLinks.length} 个站点迁移时暂无法访问，已折叠保留记录）</summary>
-        <ul style="margin:0.8rem 0 0;padding-left:1.3rem;color:var(--muted);font-size:0.86rem;">
-          ${archivedLinks.map(l => `<li>${esc(l.title)} — <code>${esc(l.url)}</code></li>`).join('')}
+      <details class="archive-links-details">
+        <summary>历史友链记录（${archivedLinks.length} 个站点迁移时暂无法访问，折叠保留）</summary>
+        <ul>
+          ${archivedLinks.map(l => `<li>${esc(l.title)} — ${esc(l.url)}</li>`).join('')}
         </ul>
       </details>` : ''}
-      <div class="notice-box">
-        <p><strong>本站信息</strong>：名称 <code>${esc(CONFIG.title)}</code> · 简介 <code>${esc(CONFIG.tagline)}</code> · 地址 <code>${esc(SITE_URL)}/</code></p>
-        <a class="btn" href="mailto:${esc(CONFIG.email)}">申请友链</a>
+      <div class="site-exchange-note">
+        <div>本站名称：<code>${esc(CONFIG.title)}</code></div>
+        <div>站点简介：<code>${esc(CONFIG.tagline)}</code></div>
+        <div>站点地址：<code>${esc(SITE_URL)}/</code></div>
+        <div>联系邮箱：<code>${esc(CONFIG.email)}</code></div>
       </div>
     </div>
   `;
   writeOut('links/index.html', layout({
     title: '友链',
-    description: 'Wender Feng 的友情链接页面。',
+    description: `${CONFIG.title} 的友情链接。`,
     pageKey: 'links',
     canonicalPath: '/links/',
     body: linksBody
@@ -701,26 +705,19 @@ function build() {
   const { data: aboutMeta, content: aboutMd } = parseFrontmatter(aboutRaw);
   const aboutRendered = renderMarkdown(aboutMd);
   const aboutBody = `
-    <div class="wrap-narrow">
-      <header class="page-header">
+    <div class="wrap-reading">
+      <header class="page-head">
         <h1>${esc(aboutMeta.title || '关于')}</h1>
         <p>${esc(aboutMeta.subtitle || CONFIG.tagline)}</p>
       </header>
-      <div class="about-card">
-        <img src="${esc(withBase(CONFIG.avatar))}" alt="${esc(CONFIG.author)}" width="72" height="72">
-        <div>
-          <h2 style="font-size:1.18rem;margin-bottom:0.2rem;">${esc(CONFIG.author)} · ${esc(CONFIG.authorZh)}</h2>
-          <p style="font-size:0.9rem;color:var(--muted);margin:0;">${esc(CONFIG.tagline)}</p>
-        </div>
-      </div>
-      <div class="prose" style="padding-bottom:2rem;">
+      <div class="prose" style="padding-bottom: 2.5rem;">
         ${aboutRendered.html}
       </div>
     </div>
   `;
   writeOut('about/index.html', layout({
     title: '关于',
-    description: '关于 Wender Feng（丰雨）与这个个人主页。',
+    description: `关于 ${CONFIG.title} 与这个个人主页。`,
     pageKey: 'about',
     canonicalPath: '/about/',
     body: aboutBody
@@ -733,10 +730,10 @@ function build() {
     pageKey: '404',
     canonicalPath: '/404.html',
     body: `
-      <div class="wrap-narrow" style="padding: 5rem 0; text-align: center;">
-        <h1 style="font-size: 3rem; margin-bottom: 0.6rem;">404</h1>
-        <p style="color: var(--muted); margin-bottom: 1.6rem;">这个页面可能已经搬家或不存在了。</p>
-        <a class="btn btn-primary" href="${esc(withBase('/'))}">返回首页</a>
+      <div class="wrap-reading" style="padding: 6rem 0; text-align: center;">
+        <h1 style="font-size: 2.6rem; margin-bottom: 0.7rem;">404</h1>
+        <p style="color: var(--muted); margin-bottom: 1.6rem;">这页文字似乎不在原地了。</p>
+        <a href="${esc(withBase('/'))}" style="color: var(--accent); border-bottom: 1px solid var(--accent);">返回首页 →</a>
       </div>
     `
   }));
@@ -793,31 +790,29 @@ ${sitemapUrls.map(u => `  <url><loc>${xmlEsc(u)}</loc></url>`).join('\n')}
   writeOut('.nojekyll', '');
 
   // Audit: verify local /assets/ image references exist
-  let missingAssets = [];
-  const checkHtmlImages = (htmlFile) => {
-    const html = fs.readFileSync(htmlFile, 'utf8');
-    const matches = html.matchAll(/src="([^"]+)"/g);
-    for (const m of matches) {
-      const src = m[1];
-      if (src.startsWith(`${BASE}/assets/`)) {
-        const local = path.join(DIST, src.slice(BASE.length + 1));
-        if (!fs.existsSync(local)) missingAssets.push({ page: path.relative(DIST, htmlFile), src });
-      }
-    }
-  };
+  const missingAssets = [];
   const walkHtml = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, e.name);
       if (e.isDirectory()) walkHtml(full);
-      else if (e.name.endsWith('.html')) checkHtmlImages(full);
+      else if (e.name.endsWith('.html')) {
+        const html = fs.readFileSync(full, 'utf8');
+        for (const m of html.matchAll(/src="([^"]+)"/g)) {
+          const src = m[1];
+          if (src.startsWith(`${BASE}/assets/`)) {
+            const local = path.join(DIST, src.slice(BASE.length + 1));
+            if (!fs.existsSync(local)) missingAssets.push({ page: path.relative(DIST, full), src });
+          }
+        }
+      }
     }
   };
   walkHtml(DIST);
 
   console.log(`Built ${posts.length} posts, ${allPhotos.length} gallery photos, ${activeLinks.length} active links in ${Date.now() - t0} ms.`);
-  console.log(`KaTeX math used: ${anyMath}, missing local assets: ${missingAssets.length}`);
+  console.log(`Missing assets: ${missingAssets.length}`);
   if (missingAssets.length) {
-    console.error('Missing assets:', missingAssets.slice(0, 10));
+    console.error({ missingAssets });
     process.exit(1);
   }
 }

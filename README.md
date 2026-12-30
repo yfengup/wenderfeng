@@ -1,22 +1,22 @@
-# Wender Feng · 个人主页
+# Wender Feng
 
-丰雨（Wender Feng）的个人主页与博客，发布在 [yfengup.github.io/wenderfeng](https://yfengup.github.io/wenderfeng/)。
+Wender Feng 的个人主页与博客，发布在 [yfengup.github.io/wenderfeng](https://yfengup.github.io/wenderfeng/)。
 
-全站采用 Markdown + 极简静态构建，所有文章与配图均保存在本仓库内，通过 GitHub Actions 自动构建部署到 GitHub Pages。
+全站采用 Markdown + 静态站点构建，所有文章与配图保存在本仓库内，通过 GitHub Actions 自动构建并部署到 GitHub Pages。
 
 ## 目录结构
 
-- `site.config.json`：站点标题、简介、邮箱、专栏与精选文章配置
-- `content/posts/`：所有 Markdown 文章（每篇带 YAML frontmatter）
+- `site.config.json`：站点标题、签名、邮箱、头条文章、片刻随想与旧文拾遗配置
+- `content/posts/`：所有 Markdown 文章（带 YAML frontmatter）
 - `content/pages/about.md`：关于页面正文
 - `content/gallery.json`：相册照片索引
 - `content/links.json`：友链列表
-- `assets/images/`：头像、封面、文章配图与相册图片
+- `assets/`：样式、脚本、图标与全部本地图片
 - `scripts/build.js`：静态站点构建脚本（输出至 `dist/`）
 
-## 如何写新文章
+## 如何发布新文章
 
-1. 在 `content/posts/` 新建文件，例如 `2026-12-31-my-note.md`：
+1. 在 `content/posts/` 新建 Markdown 文件，例如 `2026-12-31-my-note.md`：
 
 ```markdown
 ---
@@ -25,16 +25,20 @@ date: "2026-12-31"
 slug: "2026-12-31-my-note"
 category: "Experience"
 tags: ["生活", "随笔"]
-summary: "一句话摘要，用于列表页与 RSS 展示。"
+summary: "一句话摘要，用于列表与 RSS 展示。"
 ---
 
 正文内容……
 ```
 
-`category` 可选值：`Experience`（随笔与生活）、`Learning`（科研与学习）、`Tech`（折腾与技术）。
+`category` 可选：`Experience`（生活）、`Learning`（学习）、`Tech`（技术）。
 
-2. 如需插图，把图片放到 `assets/images/posts/<slug>/`，正文用 `![图片说明](/assets/images/posts/<slug>/pic.jpg)` 引用即可。
-3. 推送到 `main` 分支后，GitHub Actions 会自动重新构建并上线。
+2. 如需配图，放到 `assets/images/posts/<slug>/`，正文通过 `![图片说明](/assets/images/posts/<slug>/pic.webp)` 引用。
+3. 推送到 `main` 分支后，GitHub Actions 自动重建上线。
+
+## 更新首页「片刻」或「本期头条」
+
+直接编辑 `site.config.json` 中的 `moments`（片刻短句数组）或 `leadSlug`（头条文章 slug）并推送即可。
 
 ## 本地预览
 
@@ -44,11 +48,9 @@ npm run build
 npm run serve
 ```
 
-打开终端提示的本地地址即可预览。
+## 绑定自定义域名
 
-## 后续绑定自定义域名
-
-如果之后购买或恢复自定义域名（例如 `example.com`）：
+若后续绑定自定义域名（例如 `example.com`）：
 
 1. 在 `site.config.json` 中把 `siteUrl` 改为 `https://example.com`，把 `basePath` 改为 `""`。
-2. 在仓库根目录或 `assets/` 中按 GitHub Pages 规范配置自定义域名并在仓库 Settings → Pages 中绑定即可。
+2. 在仓库 `Settings → Pages` 中配置自定义域名并完成 DNS 解析即可。

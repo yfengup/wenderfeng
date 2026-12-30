@@ -1,25 +1,29 @@
 (() => {
   const BASE = document.documentElement.dataset.base || '';
 
-  // 1. Theme toggle
+  // 1. Header subtle hairline on scroll
+  const header = document.querySelector('.site-header');
+  const syncHeader = () => {
+    if (header) header.classList.toggle('scrolled', window.scrollY > 12);
+  };
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  syncHeader();
+
+  // 2. Theme toggle
   const themeBtn = document.getElementById('theme-toggle');
   const setTheme = (t) => {
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem('wf-theme', t); } catch {}
     if (themeBtn) {
       themeBtn.setAttribute('aria-label', t === 'dark' ? '切换到浅色模式' : '切换到深色模式');
-      themeBtn.textContent = t === 'dark' ? '☀' : '☾';
     }
   };
-  const currentTheme = document.documentElement.dataset.theme || 'light';
-  setTheme(currentTheme);
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-    });
-  }
+  setTheme(document.documentElement.dataset.theme || 'light');
+  themeBtn?.addEventListener('click', () => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
 
-  // 2. Reading progress & TOC scrollspy
+  // 3. Reading progress & TOC scrollspy
   const progressBar = document.querySelector('.reading-progress');
   const tocLinks = [...document.querySelectorAll('.toc-list a')];
   const headings = tocLinks
@@ -50,7 +54,7 @@
     onScroll();
   }
 
-  // 3. Copy code buttons
+  // 4. Copy code buttons
   document.querySelectorAll('.copy-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const code = btn.closest('.code-block')?.querySelector('pre code')?.textContent || '';
@@ -63,7 +67,7 @@
     });
   });
 
-  // 4. Image Lightbox (for prose & gallery)
+  // 5. Image Lightbox (for prose & gallery)
   const lightbox = document.getElementById('lightbox');
   if (lightbox) {
     const lbImg = lightbox.querySelector('img');
@@ -96,7 +100,7 @@
         const visible = [...document.querySelectorAll('.gallery-item:not([hidden])')];
         group = visible.map(el => ({
           src: el.querySelector('img').src,
-          caption: el.dataset.caption || el.querySelector('figcaption')?.textContent?.trim() || ''
+          caption: el.dataset.caption || ''
         }));
         show(visible.indexOf(fig));
         return;
@@ -121,7 +125,7 @@
     });
   }
 
-  // 5. Global Search Modal
+  // 6. Global Search Modal
   const searchModal = document.getElementById('search-modal');
   const searchOpen = document.getElementById('search-open');
   if (searchModal) {
@@ -155,7 +159,7 @@
       resultsEl.innerHTML = matched.map(p => `
         <a class="search-item" href="${BASE}/posts/${p.slug}/">
           <div class="search-item-title">${p.title}</div>
-          <div class="search-item-meta">${p.date} · ${p.categoryLabel}${p.summary ? ` · ${p.summary}` : ''}</div>
+          <div class="search-item-meta">${p.date.replace(/-/g, '.')} · ${p.categoryLabel}${p.summary ? ` · ${p.summary}` : ''}</div>
         </a>
       `).join('');
     };
@@ -183,19 +187,31 @@
     });
   }
 
-  // 6. Posts Archive interactive filter
+  // 7. Archive filters & collapsible tag drawer
   const archiveRoot = document.getElementById('posts-archive');
   if (archiveRoot) {
     const catBtns = [...document.querySelectorAll('[data-filter-cat]')];
     const tagBtns = [...document.querySelectorAll('[data-filter-tag]')];
+    const tagToggle = document.getElementById('tag-drawer-toggle');
+    const tagDrawer = document.getElementById('tag-drawer');
     const searchInput = document.getElementById('archive-search');
     const statusEl = document.getElementById('filter-status');
-    const rows = [...archiveRoot.querySelectorAll('.post-row')];
-    const years = [...archiveRoot.querySelectorAll('.year-section')];
+    const rows = [...archiveRoot.querySelectorAll('.book-row')];
+    const years = [...archiveRoot.querySelectorAll('.year-group')];
 
     const params = new URLSearchParams(window.location.search);
     let activeCat = params.get('cat') || 'all';
     let activeTag = params.get('tag') || '';
+
+    if (activeTag && tagDrawer && tagToggle) {
+      tagDrawer.hidden = false;
+      tagToggle.setAttribute('aria-expanded', 'true');
+    }
+    tagToggle?.addEventListener('click', () => {
+      if (!tagDrawer) return;
+      tagDrawer.hidden = !tagDrawer.hidden;
+      tagToggle.setAttribute('aria-expanded', String(!tagDrawer.hidden));
+    });
 
     const apply = () => {
       const q = (searchInput?.value || '').trim().toLowerCase();
@@ -211,13 +227,16 @@
         if (ok) shown++;
       });
       years.forEach(sec => {
-        const any = [...sec.querySelectorAll('.post-row')].some(r => !r.hidden);
+        const any = [...sec.querySelectorAll('.book-row')].some(r => !r.hidden);
         sec.hidden = !any;
       });
       catBtns.forEach(b => b.classList.toggle('active', b.dataset.filterCat === activeCat));
       tagBtns.forEach(b => b.classList.toggle('active', b.dataset.filterTag === activeTag));
       if (statusEl) {
-        statusEl.textContent = shown === rows.length ? `共 ${shown} 篇文章` : `筛选出 ${shown} / ${rows.length} 篇文章`;
+        const tagNote = activeTag ? ` · 标签 #${activeTag}` : '';
+        statusEl.textContent = shown === rows.length && !activeTag
+          ? `共 ${shown} 篇`
+          : `筛选出 ${shown} / ${rows.length} 篇${tagNote}`;
       }
     };
 
@@ -233,7 +252,7 @@
     apply();
   }
 
-  // 7. Gallery album filter
+  // 8. Gallery album filter
   const galleryRoot = document.getElementById('gallery-grid');
   if (galleryRoot) {
     const tabs = [...document.querySelectorAll('[data-album]')];

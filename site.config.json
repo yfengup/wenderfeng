@@ -1,14 +1,11 @@
 {
   "title": "Wender Feng",
-  "subtitle": "丰雨的个人主页",
-  "tagline": "Lone adventures · 勇敢与坚强，奔赴荆棘",
-  "description": "Wender Feng（丰雨）的个人主页与博客，记录生活随笔、旅行见闻、阅读观影、技术折腾与学习笔记。",
+  "subtitle": "Lone adventures",
+  "tagline": "Lone adventures · 勇敢与坚强，奔赴荆棘。",
+  "description": "Wender Feng 的个人主页与博客，记录生活随笔、旅行游记、书影游与学习技术笔记。",
   "author": "Wender Feng",
-  "authorZh": "丰雨",
   "location": "Singapore",
-  "bio": "现居新加坡，从事科研工作；平时在这里记录生活随笔、旅行游记、读书观影、技术折腾与阶段性思考。",
-  "notice": "欢迎来到 Wender Feng（丰雨）的个人主页与博客。这里收录从 2018 年至今的随笔、游记、技术折腾与学习笔记，欢迎通过邮件交流。",
-  "email": "yufengup@outlook.com",
+  "email": "fengwender@gmail.com",
   "siteUrl": "https://yfengup.github.io/wenderfeng",
   "basePath": "/wenderfeng",
   "since": 2018,
@@ -16,25 +13,47 @@
   "cover": "/assets/images/cover.webp",
   "categories": {
     "Experience": {
-      "label": "随笔与生活",
+      "label": "生活",
+      "fullLabel": "随笔与生活",
       "en": "Experience",
-      "desc": "年度总结、旅行游记、书影游与生活随想"
+      "desc": "年度总结、游记、书影游与阶段思考"
     },
     "Learning": {
-      "label": "科研与学习",
+      "label": "学习",
+      "fullLabel": "科研与学习",
       "en": "Learning",
-      "desc": "领域调研、论文写作心得与效率工具笔记"
+      "desc": "领域调研、论文写作心得与工具笔记"
     },
     "Tech": {
-      "label": "折腾与技术",
+      "label": "技术",
+      "fullLabel": "折腾与技术",
       "en": "Tech",
-      "desc": "NAS 搭建、开发环境配置与日常实用脚本"
+      "desc": "NAS 搭建、环境配置与效率脚本"
     }
   },
-  "featuredSlugs": [
-    "2026-01-01-2db09645",
-    "2025-10-30-29c09645",
-    "2024-06-16-4c604c43",
-    "2023-07-31-798c679e"
+  "leadSlug": "2026-01-01-2db09645",
+  "archivePicks": [
+    "2023-07-14-92342465",
+    "2023-04-14-dbf63f10",
+    "2024-03-14-44fbfa72",
+    "2019-09-01-172e4526"
+  ],
+  "moments": [
+    {
+      "date": "2026.12.30",
+      "text": "把从 2018 年起写下的文字和相册迁回静态小站。少折腾工具，多留点时间给生活和记录。"
+    },
+    {
+      "date": "2023.04.22",
+      "text": "摆烂很爽，但是不摆可以一直爽。"
+    },
+    {
+      "date": "2023.04.20",
+      "text": "谦逊不是坏事。"
+    },
+    {
+      "date": "2023.04.15",
+      "text": "努力扎根，不断汲取知识。"
+    }
   ]
 }
