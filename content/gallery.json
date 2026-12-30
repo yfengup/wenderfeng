@@ -1,23 +1,44 @@
 [
   {
-    "key": "me",
-    "title": "Me",
-    "label": "我",
-    "photos": [
-      {
-        "src": "/assets/images/gallery/me/me-01.webp",
-        "caption": "清水湾郊野公园-2023.3"
-      }
-    ]
-  },
-  {
     "key": "scenery",
     "title": "Scenery",
     "label": "风景",
     "photos": [
       {
+        "src": "/assets/images/gallery/scenery/scenery-2026-11-dusk.webp",
+        "caption": "雨后蓝调黄昏 · 2026.11"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-09-bay.webp",
+        "caption": "夜班车窗外的滨海湾 · 2026.09"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-09-river.webp",
+        "caption": "新加坡河畔 · 2026.09"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-08-sunset.webp",
+        "caption": "晚霞 · 2026.08"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-08-creek.webp",
+        "caption": "小城傍晚溪畔 · 2026.08"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-05-wuyi-top.webp",
+        "caption": "武夷山俯瞰九曲溪 · 2026.05"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-05-wuyi-bend.webp",
+        "caption": "九曲溪畔 · 2026.05"
+      },
+      {
+        "src": "/assets/images/gallery/scenery/scenery-2026-02-village.webp",
+        "caption": "冬日山村晨光 · 2026.02"
+      },
+      {
         "src": "/assets/images/gallery/scenery/scenery-01.webp",
-        "caption": "南京先锋书店五台山总店——2023年04月10日"
+        "caption": "南京先锋书店五台山总店 · 2023.04"
       }
     ]
   },
@@ -27,8 +48,47 @@
     "label": "生活",
     "photos": [
       {
+        "src": "/assets/images/gallery/life/life-2026-12-nightpath.webp",
+        "caption": "十二月夜归小路 · 2026.12"
+      },
+      {
+        "src": "/assets/images/gallery/life/life-2026-11-field.webp",
+        "caption": "午后球场与阵雨云 · 2026.11"
+      },
+      {
+        "src": "/assets/images/gallery/life/life-2026-11-rooster.webp",
+        "caption": "林荫小径偶遇红原鸡 · 2026.11"
+      },
+      {
+        "src": "/assets/images/gallery/life/life-2026-09-laksa.webp",
+        "caption": "初抵新加坡的一碗叻沙 · 2026.09"
+      },
+      {
+        "src": "/assets/images/gallery/life/life-2026-07-cat.webp",
+        "caption": "墙角纳凉的狸花猫 · 2026.07"
+      },
+      {
+        "src": "/assets/images/gallery/life/life-2026-03-egret.webp",
+        "caption": "春日池畔白鹭 · 2026.03"
+      },
+      {
         "src": "/assets/images/gallery/life/life-01.webp",
-        "caption": "金鱼街摆烂花猫——2023年04月18日"
+        "caption": "金鱼街摆烂花猫 · 2023.04"
+      }
+    ]
+  },
+  {
+    "key": "me",
+    "title": "Me",
+    "label": "我",
+    "photos": [
+      {
+        "src": "/assets/images/gallery/me/me-2025-12-guizhou.webp",
+        "caption": "贵州荔波碧水 · 2025.12"
+      },
+      {
+        "src": "/assets/images/gallery/me/me-01.webp",
+        "caption": "清水湾郊野公园 · 2023.03"
       }
     ]
   }

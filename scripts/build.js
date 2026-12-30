@@ -236,6 +236,7 @@ function layout({ title, description, pageKey, body, hasMath = false, canonicalP
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">
   <link rel="stylesheet" href="${esc(withBase('/assets/style.css'))}">
   ${hasMath ? `<link rel="stylesheet" href="${esc(withBase('/assets/katex/katex.min.css'))}">` : ''}
+  <script defer src="https://events.vercount.one/js"></script>
   <script>
     (function(){
       try {
@@ -270,7 +271,11 @@ function layout({ title, description, pageKey, body, hasMath = false, canonicalP
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>© ${CONFIG.since}–${nowYear} ${esc(CONFIG.author)} · ${esc(CONFIG.subtitle)}</div>
+      <div>
+        © ${CONFIG.since}–${nowYear} ${esc(CONFIG.author)} · ${esc(CONFIG.subtitle)}
+        <span class="visit-stats" id="vercount_container_site_pv" style="display:none"> · 总访问 <span id="vercount_value_site_pv"></span></span>
+        <span class="visit-stats" id="vercount_container_site_uv" style="display:none"> · 访客 <span id="vercount_value_site_uv"></span></span>
+      </div>
       <div class="footer-links">
         <a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a>
         <a href="${esc(withBase('/rss.xml'))}">RSS</a>
@@ -382,6 +387,11 @@ function build() {
   }
   const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
+  // Load gallery early so home navigation shows photo count
+  const galleryPath = path.join(ROOT, 'content', 'gallery.json');
+  const gallery = fs.existsSync(galleryPath) ? JSON.parse(fs.readFileSync(galleryPath, 'utf8')) : [];
+  const allPhotos = gallery.flatMap(a => (a.photos || []).map(ph => ({ ...ph, albumKey: a.key, albumLabel: a.label })));
+
   // 3. Home page (Magazine Broadsheet)
   const leadPost = posts.find(p => p.slug === CONFIG.leadSlug) || posts[0];
   const recentPosts = posts.filter(p => p.slug !== leadPost.slug).slice(0, 6);
@@ -448,7 +458,7 @@ function build() {
             <li><a href="${esc(withBase('/posts/?cat=Experience'))}">随笔 <span class="roam-count">${catCounts.Experience || 0}</span> <span class="arr">↗</span></a></li>
             <li><a href="${esc(withBase('/about/'))}">关于 <span class="arr">↗</span></a></li>
             <li><a href="${esc(withBase('/posts/?cat=Learning'))}">学习 <span class="roam-count">${catCounts.Learning || 0}</span> <span class="arr">↗</span></a></li>
-            <li><a href="${esc(withBase('/gallery/'))}">相册 <span class="arr">↗</span></a></li>
+            <li><a href="${esc(withBase('/gallery/'))}">相册 <span class="roam-count">${allPhotos.length}</span> <span class="arr">↗</span></a></li>
             <li><a href="${esc(withBase('/posts/?cat=Tech'))}">技术 <span class="roam-count">${catCounts.Tech || 0}</span> <span class="arr">↗</span></a></li>
             <li><a href="${esc(withBase('/links/'))}">友链 <span class="arr">↗</span></a></li>
             <li><a href="${esc(withBase('/posts/'))}">归档 <span class="roam-count">${posts.length}</span> <span class="arr">↗</span></a></li>
@@ -579,6 +589,7 @@ function build() {
                 <span>约 ${p.wordCount} 字</span>
                 <span>·</span>
                 <span>阅读约 ${p.readMinutes} 分钟</span>
+                <span class="visit-stats" id="vercount_container_page_pv" style="display:none"> · 浏览 <span id="vercount_value_page_pv"></span> 次</span>
               </div>
               ${p.tags.length ? `<div class="article-tags">${p.tags.map(t => `<a href="${esc(withBase(`/posts/?tag=${encodeURIComponent(t)}`))}">#${esc(t)}</a>`).join('')}</div>` : ''}
             </header>
@@ -617,9 +628,6 @@ function build() {
   });
 
   // 6. Gallery Page
-  const galleryPath = path.join(ROOT, 'content', 'gallery.json');
-  const gallery = fs.existsSync(galleryPath) ? JSON.parse(fs.readFileSync(galleryPath, 'utf8')) : [];
-  const allPhotos = gallery.flatMap(a => (a.photos || []).map(ph => ({ ...ph, albumKey: a.key, albumLabel: a.label })));
   const galleryBody = `
     <div class="wrap">
       <header class="page-head">
