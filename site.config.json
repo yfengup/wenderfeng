@@ -1,0 +1,40 @@
+{
+  "title": "Wender Feng",
+  "subtitle": "丰雨的个人主页",
+  "tagline": "Lone adventures · 勇敢与坚强，奔赴荆棘",
+  "description": "Wender Feng（丰雨）的个人主页与博客，记录生活随笔、旅行见闻、阅读观影、技术折腾与学习笔记。",
+  "author": "Wender Feng",
+  "authorZh": "丰雨",
+  "location": "Singapore",
+  "bio": "现居新加坡，从事科研工作；平时在这里记录生活随笔、旅行游记、读书观影、技术折腾与阶段性思考。",
+  "notice": "欢迎来到 Wender Feng（丰雨）的个人主页与博客。这里收录从 2018 年至今的随笔、游记、技术折腾与学习笔记，欢迎通过邮件交流。",
+  "email": "yufengup@outlook.com",
+  "siteUrl": "https://yfengup.github.io/wenderfeng",
+  "basePath": "/wenderfeng",
+  "since": 2018,
+  "avatar": "/assets/images/avatar.jpg",
+  "cover": "/assets/images/cover.webp",
+  "categories": {
+    "Experience": {
+      "label": "随笔与生活",
+      "en": "Experience",
+      "desc": "年度总结、旅行游记、书影游与生活随想"
+    },
+    "Learning": {
+      "label": "科研与学习",
+      "en": "Learning",
+      "desc": "领域调研、论文写作心得与效率工具笔记"
+    },
+    "Tech": {
+      "label": "折腾与技术",
+      "en": "Tech",
+      "desc": "NAS 搭建、开发环境配置与日常实用脚本"
+    }
+  },
+  "featuredSlugs": [
+    "2026-01-01-2db09645",
+    "2025-10-30-29c09645",
+    "2024-06-16-4c604c43",
+    "2023-07-31-798c679e"
+  ]
+}

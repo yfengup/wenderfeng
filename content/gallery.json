@@ -1,0 +1,35 @@
+[
+  {
+    "key": "me",
+    "title": "Me",
+    "label": "我",
+    "photos": [
+      {
+        "src": "/assets/images/gallery/me/me-01.webp",
+        "caption": "清水湾郊野公园-2023.3"
+      }
+    ]
+  },
+  {
+    "key": "scenery",
+    "title": "Scenery",
+    "label": "风景",
+    "photos": [
+      {
+        "src": "/assets/images/gallery/scenery/scenery-01.webp",
+        "caption": "南京先锋书店五台山总店——2023年04月10日"
+      }
+    ]
+  },
+  {
+    "key": "life",
+    "title": "Life",
+    "label": "生活",
+    "photos": [
+      {
+        "src": "/assets/images/gallery/life/life-01.webp",
+        "caption": "金鱼街摆烂花猫——2023年04月18日"
+      }
+    ]
+  }
+]
